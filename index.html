@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The AI Gym Blueprint — Build AI Agents That Run Your Gym</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --black: #000000;
+            --white: #FFFFFF;
+            --off-white: #F5F5F5;
+            --accent: #FFE600;
+            --dark-grey: #1A1A1A;
+            --mid-grey: #2A2A2A;
+            --light-grey: #888888;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--black);
+            color: var(--off-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--mid-grey);
+            padding: 16px 0;
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-logo {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--white);
+        }
+        .nav-logo span { color: var(--accent); }
+        .nav-cta {
+            background: var(--accent);
+            color: var(--black);
+            padding: 10px 24px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .nav-cta:hover { opacity: 0.85; }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 24px 80px;
+            background: linear-gradient(180deg, var(--black) 0%, var(--dark-grey) 100%);
+        }
+        .hero-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .hero-tag {
+            font-family: 'Oswald', sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 24px;
+        }
+        .hero h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: 700;
+            line-height: 1.05;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+        .hero h1 span { color: var(--accent); }
+        .hero-sub {
+            font-size: 20px;
+            color: var(--light-grey);
+            max-width: 640px;
+            line-height: 1.7;
+            margin-bottom: 48px;
+        }
+        .hero-ctas {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: var(--black);
+            padding: 16px 40px;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            display: inline-block;
+            transition: opacity 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.85; }
+        .btn-secondary {
+            background: transparent;
+            color: var(--off-white);
+            padding: 16px 40px;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+            border: 1px solid var(--light-grey);
+            transition: border-color 0.2s;
+        }
+        .btn-secondary:hover { border-color: var(--accent); }
+
+        /* STATS BAR */
+        .stats {
+            background: var(--dark-grey);
+            border-top: 1px solid var(--mid-grey);
+            border-bottom: 1px solid var(--mid-grey);
+            padding: 48px 24px;
+        }
+        .stats-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+        .stat-num {
+            font-family: 'Oswald', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: var(--light-grey);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* SECTIONS */
+        .section {
+            padding: 100px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-tag {
+            font-family: 'Oswald', sans-serif;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+        .section h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+        .section-body {
+            font-size: 18px;
+            color: var(--light-grey);
+            max-width: 720px;
+            line-height: 1.8;
+            margin-bottom: 48px;
+        }
+
+        /* PROBLEM SECTION */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .problem-card {
+            background: var(--dark-grey);
+            border: 1px solid var(--mid-grey);
+            padding: 40px 32px;
+        }
+        .problem-card h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            color: var(--white);
+        }
+        .problem-card p {
+            font-size: 15px;
+            color: var(--light-grey);
+            line-height: 1.7;
+        }
+
+        /* FOUNDER */
+        .founder {
+            background: var(--dark-grey);
+            border-top: 1px solid var(--mid-grey);
+            border-bottom: 1px solid var(--mid-grey);
+        }
+        .founder-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .founder-img {
+            width: 100%;
+            aspect-ratio: 4/5;
+            background: var(--mid-grey);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--light-grey);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .founder-text .section-tag { margin-bottom: 16px; }
+        .founder-text h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+        .founder-text p {
+            font-size: 16px;
+            color: var(--light-grey);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+        .founder-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--mid-grey);
+        }
+        .founder-stat-num {
+            font-family: 'Oswald', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .founder-stat-label {
+            font-size: 13px;
+            color: var(--light-grey);
+            margin-top: 4px;
+        }
+
+        /* AGENTS GRID */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+        .agent-card {
+            background: var(--dark-grey);
+            border: 1px solid var(--mid-grey);
+            padding: 40px 32px;
+            transition: border-color 0.2s;
+        }
+        .agent-card:hover { border-color: var(--accent); }
+        .agent-num {
+            font-family: 'Oswald', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--mid-grey);
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+        .agent-card h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            color: var(--white);
+        }
+        .agent-card p {
+            font-size: 15px;
+            color: var(--light-grey);
+            line-height: 1.7;
+        }
+
+        /* CURRICULUM */
+        .curriculum {
+            background: var(--dark-grey);
+            border-top: 1px solid var(--mid-grey);
+            border-bottom: 1px solid var(--mid-grey);
+        }
+        .curriculum-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 24px;
+        }
+        .day-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            margin-top: 48px;
+        }
+        .day-col h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 28px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--mid-grey);
+        }
+        .day-item {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--mid-grey);
+        }
+        .day-time {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .day-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--white);
+            margin-top: 4px;
+        }
+        .day-desc {
+            font-size: 14px;
+            color: var(--light-grey);
+            margin-top: 4px;
+        }
+
+        /* PRICING */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .price-card {
+            background: var(--dark-grey);
+            border: 1px solid var(--mid-grey);
+            padding: 48px 32px;
+            text-align: center;
+            position: relative;
+        }
+        .price-card.featured {
+            border-color: var(--accent);
+        }
+        .price-badge {
+            position: absolute;
+            top: -1px;
+            left: 0;
+            right: 0;
+            background: var(--accent);
+            color: var(--black);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 8px;
+        }
+        .price-tier {
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--light-grey);
+            margin-bottom: 16px;
+            margin-top: 24px;
+        }
+        .price-amount {
+            font-family: 'Oswald', sans-serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--white);
+        }
+        .price-amount span {
+            font-size: 20px;
+            color: var(--light-grey);
+        }
+        .price-features {
+            list-style: none;
+            margin: 32px 0;
+            text-align: left;
+        }
+        .price-features li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--mid-grey);
+            font-size: 14px;
+            color: var(--light-grey);
+        }
+        .price-features li::before {
+            content: "—";
+            color: var(--accent);
+            margin-right: 12px;
+            font-weight: 700;
+        }
+        .price-card .btn-primary {
+            width: 100%;
+            text-align: center;
+        }
+
+        /* QUOTE */
+        .quote-section {
+            text-align: center;
+            padding: 120px 24px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .quote-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 500;
+            line-height: 1.3;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        .quote-text span { color: var(--accent); }
+        .quote-attr {
+            font-size: 16px;
+            color: var(--light-grey);
+        }
+
+        /* FAQ */
+        .faq-list {
+            max-width: 720px;
+        }
+        .faq-item {
+            border-bottom: 1px solid var(--mid-grey);
+            padding: 24px 0;
+        }
+        .faq-q {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            text-transform: uppercase;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+        .faq-a {
+            font-size: 15px;
+            color: var(--light-grey);
+            line-height: 1.7;
+        }
+
+        /* FINAL CTA */
+        .final-cta {
+            text-align: center;
+            padding: 120px 24px;
+            background: linear-gradient(180deg, var(--black) 0%, var(--dark-grey) 100%);
+        }
+        .final-cta h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+        .final-cta h2 span { color: var(--accent); }
+        .final-cta p {
+            font-size: 18px;
+            color: var(--light-grey);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark-grey);
+            border-top: 1px solid var(--mid-grey);
+            padding: 48px 24px;
+            text-align: center;
+        }
+        .footer-logo {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--white);
+            margin-bottom: 16px;
+        }
+        .footer-logo span { color: var(--accent); }
+        .footer-text {
+            font-size: 13px;
+            color: var(--light-grey);
+        }
+        .footer-links {
+            margin-top: 16px;
+        }
+        .footer-links a {
+            color: var(--light-grey);
+            text-decoration: none;
+            font-size: 13px;
+            margin: 0 12px;
+        }
+        .footer-links a:hover { color: var(--accent); }
+
+        /* ANIMATIONS */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,230,0,0.15); }
+            50% { box-shadow: 0 0 40px rgba(255,230,0,0.35); }
+        }
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .animate { opacity: 0; }
+        .animate.visible { animation: fadeInUp 0.8s ease forwards; }
+        .animate-left.visible { animation: fadeInLeft 0.8s ease forwards; }
+        .animate-right.visible { animation: fadeInRight 0.8s ease forwards; }
+        .hero h1 { animation: fadeInUp 1s ease forwards; }
+        .hero-tag { animation: fadeInUp 0.8s ease 0.2s forwards; opacity: 0; }
+        .hero-sub { animation: fadeInUp 0.8s ease 0.4s forwards; opacity: 0; }
+        .hero-ctas { animation: fadeInUp 0.8s ease 0.6s forwards; opacity: 0; }
+        .stat-num { animation: countUp 0.6s ease forwards; }
+        .btn-primary { transition: transform 0.2s, opacity 0.2s, box-shadow 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,230,0,0.25); opacity: 1 !important; }
+        .problem-card { transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+        .problem-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+        .agent-card { transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+        .agent-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(255,230,0,0.1); }
+        .agent-num { transition: color 0.3s; }
+        .agent-card:hover .agent-num { color: var(--accent); }
+        .price-card.featured { animation: glow 3s ease-in-out infinite; }
+        .nav-cta { animation: pulse 2s ease-in-out infinite; }
+        .quote-text { animation: fadeInUp 1s ease forwards; }
+        .section-tag {
+            background: linear-gradient(90deg, var(--accent), #fff, var(--accent));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .stats-inner { grid-template-columns: repeat(2, 1fr); }
+            .problem-grid { grid-template-columns: 1fr; }
+            .founder-inner { grid-template-columns: 1fr; gap: 40px; }
+            .agents-grid { grid-template-columns: 1fr; }
+            .day-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .hero-ctas { flex-direction: column; }
+            .btn-primary, .btn-secondary { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="nav-inner">
+            <div class="nav-logo">The AI Gym <span>Blueprint</span></div>
+            <a href="#pricing" class="nav-cta">Book Your Spot</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-tag">A 2-Day Workshop for Gym Owners</div>
+            <h1>Build AI Agents<br>That <span>Run Your Gym</span></h1>
+            <p class="hero-sub">It's time to get back in control and be a business owner — rather than the business running you. Two days. Hands-on. You build real AI agents for your gym and leave with them running.</p>
+            <div class="hero-ctas">
+                <a href="#pricing" class="btn-primary">Secure Your Spot — Only 15 Seats</a>
+                <a href="#agents" class="btn-secondary">See What You'll Build</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="stats-inner">
+            <div>
+                <div class="stat-num">60s</div>
+                <div class="stat-label">Average Lead Reply Time</div>
+            </div>
+            <div>
+                <div class="stat-num">0</div>
+                <div class="stat-label">Missed Leads in 30 Days</div>
+            </div>
+            <div>
+                <div class="stat-num">$1M+</div>
+                <div class="stat-label">Annual Gym Revenue</div>
+            </div>
+            <div>
+                <div class="stat-num">10</div>
+                <div class="stat-label">Years in Business</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section class="section">
+        <div class="section-tag">The Problem</div>
+        <h2>Your gym is leaking money every single day</h2>
+        <p class="section-body">Leads come in at 9pm and don't get a reply until morning. Members ghost and nobody notices. Content doesn't go out because you're too busy coaching. You're working harder than ever and still dropping balls.</p>
+
+        <div class="problem-grid">
+            <div class="problem-card">
+                <h3>Missed Leads</h3>
+                <p>The first gym to reply wins 78% of the time. If your reply time is 4-6 hours, you're handing leads to your competitors. Every night. Every weekend.</p>
+            </div>
+            <div class="problem-card">
+                <h3>Silent Cancellations</h3>
+                <p>Members stop showing up 2-3 weeks before they cancel. By the time you see the email, it's too late. Nobody's watching. Nobody's reaching out.</p>
+            </div>
+            <div class="problem-card">
+                <h3>Owner Burnout</h3>
+                <p>You're the coach, the salesperson, the content creator, the admin, and the debt collector. You didn't start a gym to be chained to your phone 16 hours a day.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOUNDER — DYLAN -->
+    <section class="founder">
+        <div class="founder-inner">
+            <div class="founder-img" style="background:none;">
+                <img src="dylan-uniform.jpg" alt="Dylan Conway — The Performance Club" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <div class="founder-text">
+                <div class="section-tag">Entrepreneur</div>
+                <h2>Dylan Conway — The Performance Club</h2>
+                <p>I've run my gym in Williamstown, Melbourne for 10 years. We do over $1M a year in revenue. Strength and conditioning, Hyrox, group fitness — real coaching for real people.</p>
+                <p>When I implemented AI agents into my business, everything changed. My sales agent replies to every lead in my voice within 60 seconds. My follow-up agent chases silent leads on Day 1, 2, 3, and 5. My retention agent catches members before they cancel.</p>
+                <p>I'm not a tech guy. I'm a gym owner who built this and uses it every single day. Now I've partnered with Luke and the team at Selr AI to bring it to gym owners across Australia.</p>
+                <p style="margin-top:16px;">
+                    <a href="https://www.instagram.com/coach.conway/" style="color:var(--accent);text-decoration:none;">@coach.conway</a>
+                    &nbsp;&nbsp;
+                    <a href="https://theperformanceclub.com.au" style="color:var(--accent);text-decoration:none;">theperformanceclub.com.au</a>
+                </p>
+
+                <div class="founder-stats">
+                    <div>
+                        <div class="founder-stat-num">$1M+</div>
+                        <div class="founder-stat-label">Annual Revenue</div>
+                    </div>
+                    <div>
+                        <div class="founder-stat-num">10 yrs</div>
+                        <div class="founder-stat-label">In Business</div>
+                    </div>
+                    <div>
+                        <div class="founder-stat-num">7</div>
+                        <div class="founder-stat-label">AI Agents Running</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOUNDER — LUKE / SELR AI -->
+    <section class="founder">
+        <div class="founder-inner">
+            <div class="founder-text">
+                <div class="section-tag">The Tech Behind It</div>
+                <h2>Luke Heka — Founder, Selr AI</h2>
+                <p>Luke is the founder of Selr AI — Australia's largest AI automation agency. Based on the Gold Coast, he leads a team of more than 15 specialists who design and deploy AI systems that complete business-critical tasks, reduce operating costs, and help companies scale without extra headcount.</p>
+                <p>With over five years building automated businesses, Luke and his team have delivered automation systems for more than 400 businesses across every sector — from mining and real estate to professional services and fitness. They've run hands-on AI workshops in Melbourne, Sydney, and the Gold Coast.</p>
+                <p>At this workshop, Luke and the Selr AI team handle all the technical setup. You focus on your business. They make sure everything works, connects, and keeps running after you leave.</p>
+                <p style="margin-top:16px;">
+                    <a href="https://www.instagram.com/mr_heka/" style="color:var(--accent);text-decoration:none;">@mr_heka</a>
+                    &nbsp;&nbsp;
+                    <a href="https://www.instagram.com/selr_ai/" style="color:var(--accent);text-decoration:none;">@selr_ai</a>
+                    &nbsp;&nbsp;
+                    <a href="https://www.selrai.com.au/" style="color:var(--accent);text-decoration:none;">selrai.com.au</a>
+                </p>
+
+                <div class="founder-stats">
+                    <div>
+                        <div class="founder-stat-num">400+</div>
+                        <div class="founder-stat-label">Businesses Automated</div>
+                    </div>
+                    <div>
+                        <div class="founder-stat-num">15+</div>
+                        <div class="founder-stat-label">AI Specialists</div>
+                    </div>
+                    <div>
+                        <div class="founder-stat-num">5,000+</div>
+                        <div class="founder-stat-label">Projects Since 2021</div>
+                    </div>
+                </div>
+            </div>
+            <div class="founder-img" style="background:none;">
+                <img src="luke-heka-instagram.jpg" alt="Luke Heka — Founder, Selr AI" style="width:100%;height:100%;object-fit:cover;">
+                <!-- Save a photo from @mr_heka on Instagram as luke-heka-instagram.jpg in the active/ folder -->
+            </div>
+        </div>
+    </section>
+
+    <!-- SOCIAL PROOF — BEING IMPLEMENTED ACROSS BUSINESSES -->
+    <section class="section">
+        <div class="section-tag">Already Changing Businesses</div>
+        <h2>This is being implemented with businesses right now</h2>
+        <p class="section-body">Hear from real business owners about what this workshop has done for them.</p>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;">
+            <div style="background:var(--dark-grey);border:1px solid var(--mid-grey);border-radius:12px;overflow:hidden;transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='none'">
+                <div style="min-height:520px;overflow:hidden;">
+                    <iframe src="https://www.instagram.com/reel/DXX3of-jcXl/embed" style="width:100%;height:520px;border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+                <div style="padding:16px;text-align:center;">
+                    <p style="color:var(--white);font-weight:600;font-size:14px;margin-bottom:4px;">"I've been trying to get this done for months."</p>
+                    <p style="color:var(--accent);font-size:13px;">She did it in 2 hours.</p>
+                </div>
+            </div>
+            <div style="background:var(--dark-grey);border:1px solid var(--mid-grey);border-radius:12px;overflow:hidden;transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='none'">
+                <div style="min-height:520px;overflow:hidden;">
+                    <iframe src="https://www.instagram.com/reel/DXQCd50AMbl/embed" style="width:100%;height:520px;border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+                <div style="padding:16px;text-align:center;">
+                    <p style="color:var(--white);font-weight:600;font-size:14px;margin-bottom:4px;">"It's going to transform everything I do."</p>
+                    <p style="color:var(--accent);font-size:13px;">Signed up for Day 2 before Day 1 finished.</p>
+                </div>
+            </div>
+            <div style="background:var(--dark-grey);border:1px solid var(--mid-grey);border-radius:12px;overflow:hidden;transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='none'">
+                <div style="min-height:520px;overflow:hidden;">
+                    <iframe src="https://www.instagram.com/reel/DXKqtpIFEMg/embed" style="width:100%;height:520px;border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+                <div style="padding:16px;text-align:center;">
+                    <p style="color:var(--white);font-weight:600;font-size:14px;margin-bottom:4px;">"Game changer. Absolutely game changer."</p>
+                    <p style="color:var(--accent);font-size:13px;">Learned to 10x his AI use in 2 days.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT YOU BUILD -->
+    <section class="section" id="agents">
+        <div class="section-tag">This Is Implementation</div>
+        <h2>You walk away with these agents doing your work</h2>
+        <p class="section-body">This isn't a stand up and listen. This is the implementation of AI into your business. You sit down, you build, and you leave with these agents getting your work done for you.</p>
+
+        <div class="agents-grid">
+            <div class="agent-card">
+                <div class="agent-num">01</div>
+                <h3>Sales Agent</h3>
+                <p>Replies to every lead — Instagram, Facebook, SMS, missed calls, web chat — within 60 seconds. Trained on your real messages. Sounds like you, not a robot.</p>
+            </div>
+            <div class="agent-card">
+                <div class="agent-num">02</div>
+                <h3>Follow-Up Agent</h3>
+                <p>When a lead goes quiet, this agent follows up on Day 1, 2, 3, and 5 with personalised messages. Never pushy. Never forgets. Just like you would — if you had time.</p>
+            </div>
+            <div class="agent-card">
+                <div class="agent-num">03</div>
+                <h3>Retention Agent</h3>
+                <p>Monitors who hasn't visited in 7, 14, or 30 days. Sends a personal check-in before they cancel. Saved 3 cancellations per month at The Performance Club.</p>
+            </div>
+            <div class="agent-card">
+                <div class="agent-num">04</div>
+                <h3>Arrears Agent</h3>
+                <p>Spots failed payments and sends a friendly message instantly. No awkward phone calls. No chasing. Faster recovery without the discomfort.</p>
+            </div>
+            <div class="agent-card">
+                <div class="agent-num">05</div>
+                <h3>Content Agent</h3>
+                <p>Creates social media posts, captions, and stories in your brand voice. A week's worth of content in minutes. Consistent posting without lifting a finger.</p>
+            </div>
+            <div class="agent-card">
+                <div class="agent-num">06</div>
+                <h3>Morning Brief Agent</h3>
+                <p>Every morning at 7am: new leads, bookings, cancellations, arrears, today's schedule. One message. Everything you need to know before you walk in.</p>
+            </div>
+            <div class="agent-card">
+                <div class="agent-num">07</div>
+                <h3>Programming Agent</h3>
+                <p>Class programming, periodisation, session structure. Suggests progressions, manages deload weeks, keeps programming consistent across all your coaches.</p>
+            </div>
+            <div class="agent-card" style="display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                <div class="agent-num" style="color:var(--accent);">+</div>
+                <h3>Ads + Landing Pages</h3>
+                <p>Meta Ads campaign builder, landing page creator, ad copy writer. Dylan shows his real $5k/month ad setup — and you build yours.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUOTE -->
+    <section class="quote-section">
+        <div class="quote-text">"If you don't get in now, <span>you will lose.</span> Your competitors will adopt this. This is the most worthwhile investment you'll ever make in your business."</div>
+        <div class="quote-attr">— Dylan Conway, The Performance Club</div>
+    </section>
+
+
+    <!-- PRICING -->
+    <section class="section" id="pricing">
+        <div class="section-tag">Pricing</div>
+        <h2>Invest in the system that pays for itself</h2>
+        <p class="section-body">One extra member who signs up because your AI replied in 60 seconds instead of 6 hours — that covers the ticket. Everything after that is profit.</p>
+
+        <div class="pricing-grid" style="grid-template-columns:1fr;max-width:480px;margin:0 auto;">
+            <div class="price-card featured">
+                <div class="price-badge">Only 15 Spots Available</div>
+                <div class="price-tier">The AI Gym Blueprint</div>
+                <div class="price-amount">$4,999</div>
+                <ul class="price-features">
+                    <li>Full 2-day workshop (9am-3pm)</li>
+                    <li>Build all 7 AI agents live</li>
+                    <li>90-day post-workshop support</li>
+                    <li>Private community access</li>
+                    <li>All templates and frameworks</li>
+                    <li>1-on-1 setup session with Dylan + Luke</li>
+                    <li>Direct access to the Selr AI team</li>
+                </ul>
+                <a href="#book" class="btn-primary">Book Your Spot — $4,999</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- IT WORKS WITH YOUR SYSTEMS -->
+    <section class="founder" style="border-top:1px solid var(--mid-grey);border-bottom:1px solid var(--mid-grey);">
+        <div style="max-width:1200px;margin:0 auto;padding:100px 24px;">
+            <div class="section-tag">Your Systems. Your Business. AI Built In.</div>
+            <h2 style="font-family:'Oswald',sans-serif;font-size:clamp(36px,5vw,56px);font-weight:700;text-transform:uppercase;line-height:1.1;margin-bottom:24px;">It plugs straight into what you already use</h2>
+            <p style="font-size:18px;color:var(--light-grey);max-width:720px;line-height:1.8;margin-bottom:32px;">The AI Gym Blueprint doesn't replace your systems — it syncs in with them. Whatever CRM tool you use — Mindbody, Gym Master, Wodify, PushPress, Glofox, or any other software that manages your members — the AI plugs into it and runs inside your business.</p>
+            <p style="font-size:18px;color:var(--light-grey);max-width:720px;line-height:1.8;margin-bottom:32px;">It sits on your computer and does the work for you. Autonomously. Replies to leads. Follows up. Checks on members. Handles payments. Creates content. All through the tools you're already using.</p>
+            <p style="font-size:20px;color:var(--white);max-width:720px;line-height:1.8;font-weight:600;">Think about that. An employee that does everything on the spot. Never takes a day off. Never forgets. Never needs to be trained twice. That's where you're going to get to.</p>
+
+            <div style="display:flex;gap:24px;margin-top:48px;flex-wrap:wrap;">
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">Mindbody</div>
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">Gym Master</div>
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">Wodify</div>
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">PushPress</div>
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">Glofox</div>
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">GoHighLevel</div>
+                <div style="background:var(--mid-grey);padding:16px 28px;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--white);">+ Any CRM</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT IT REPLACES -->
+    <section class="section">
+        <div class="section-tag">The Reality</div>
+        <h2>Which boat are you in right now?</h2>
+        <p class="section-body">I've been in both. And AI replaced the cost of both.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+            <div class="problem-card" style="border-color:var(--accent);">
+                <h3 style="color:var(--accent);">Boat 1 — You Do Everything</h3>
+                <p>You are the sales person. The membership consultant. The one chasing members who aren't showing up. Chasing payments. Chasing leads. Answering every phone call, every message. Creating content, doing all the Instagram and social media. Planning your marketing and promotions. Looking at your P&L forecasting. Working out where to save money.</p>
+                <p style="margin-top:16px;color:var(--white);">You started a gym to coach — but you're running the whole machine yourself. I was here when I started.</p>
+            </div>
+            <div class="problem-card">
+                <h3>Boat 2 — You've Hired a Team</h3>
+                <p>You've got a gym manager, assistant manager, retention manager, sales manager, an admin consultant on front of house, a social media marketer, a graphic designer. Six staff. Eleven full-time staff. The payroll is massive.</p>
+                <p style="margin-top:16px;color:var(--white);">The business runs — but it costs you hundreds of thousands a year in wages to keep it running. I've been here too.</p>
+            </div>
+        </div>
+
+        <div style="margin-top:48px;padding:40px 32px;background:var(--dark-grey);border:1px solid var(--accent);text-align:center;">
+            <h3 style="font-family:'Oswald',sans-serif;font-size:28px;text-transform:uppercase;color:var(--accent);margin-bottom:16px;">There's a third option</h3>
+            <p style="font-size:18px;color:var(--light-grey);max-width:640px;margin:0 auto;line-height:1.8;">AI agents handle the sales, follow-ups, retention, content, arrears, and reporting — at a fraction of the cost. Whether you're doing it all yourself or paying a team to do it, AI takes the load off. You get back to being the owner, not the operator.</p>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="section-tag">Questions</div>
+        <h2>Frequently Asked</h2>
+
+        <div class="faq-list">
+            <div class="faq-item">
+                <div class="faq-q">Do I need to be technical?</div>
+                <div class="faq-a">No. Dylan wasn't. He learned this in a workshop just like this one. We walk you through every single click. If you can use Instagram, you can build these agents.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">What do I need to bring?</div>
+                <div class="faq-a">A laptop and your login details for your gym software, email, and social media accounts. That's it.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">What if it doesn't work for my gym?</div>
+                <div class="faq-a">We build on YOUR systems. YOUR voice. YOUR leads. If it works for a gym doing $1M/year with 7 staff and hundreds of members, it works for yours.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Is this just ChatGPT tricks?</div>
+                <div class="faq-a">No. You build real AI agents that run 24/7 — replying to leads, following up, monitoring retention, creating content. These are production systems, not prompts.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+        <h2>Your gym should be<br><span>selling while you sleep</span></h2>
+        <p>Two days. You build it. You own it. You leave with AI agents running in your gym. The founding member rate won't last.</p>
+        <div class="hero-ctas" style="justify-content:center;">
+            <a href="#book" class="btn-primary">Book Your Spot — $4,999</a>
+        </div>
+    </section>
+
+    <!-- PARTNERS -->
+    <section class="stats" style="padding:64px 24px;">
+        <div class="stats-inner" style="grid-template-columns:1fr 1fr;max-width:700px;">
+            <div style="text-align:center;">
+                <div style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--white);">The Performance Club</div>
+                <div style="font-size:13px;color:var(--light-grey);margin-top:4px;">Dylan Conway — Gym Owner &amp; Entrepreneur</div>
+                <div style="margin-top:8px;"><a href="https://theperformanceclub.com.au" style="color:var(--accent);text-decoration:none;font-size:13px;">theperformanceclub.com.au</a></div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--white);">Selr <span style="color:var(--accent);">AI</span></div>
+                <div style="font-size:13px;color:var(--light-grey);margin-top:4px;">Luke Heka — Founder, Australia's Largest AI Automation Agency</div>
+                <div style="margin-top:8px;"><a href="https://www.selrai.com.au" style="color:var(--accent);text-decoration:none;font-size:13px;">selrai.com.au</a></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo">The AI Gym <span>Blueprint</span></div>
+        <div class="footer-text">Built by a gym owner. For gym owners.</div>
+        <div class="footer-links">
+            <a href="#">Instagram</a>
+            <a href="#">Facebook</a>
+            <a href="#">Contact</a>
+        </div>
+        <div class="footer-text" style="margin-top:24px;">A partnership between The Performance Club and Selr AI</div>
+    </footer>
+
+<script>
+// Scroll animations - elements fade in as you scroll down
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.1 });
+
+// Add animate class to sections
+document.querySelectorAll('.section, .founder, .stats, .quote-section, .final-cta, .problem-card, .agent-card, .price-card, .faq-item').forEach(el => {
+    el.classList.add('animate');
+    observer.observe(el);
+});
+
+// Animated counter for stats
+function animateCounter(el, target, suffix = '') {
+    let current = 0;
+    const increment = target / 40;
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+        el.textContent = Math.floor(current) + suffix;
+    }, 40);
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+</script>
+
+</body>
+</html>
